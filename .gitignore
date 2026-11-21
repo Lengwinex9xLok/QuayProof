@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+cache/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+*.log
+playwright-report/
+tools/*.exe
+tmp/
+.local/
+deployments/base-sepolia.wallet-status.json
+deployments/base-sepolia.prepared.json

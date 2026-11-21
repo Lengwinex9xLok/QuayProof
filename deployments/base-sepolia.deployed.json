@@ -1,0 +1,20 @@
+{
+  "status": "deployed-roles-verified",
+  "chainId": 84532,
+  "deployer": "0xf22331ef99d96b5f89e2bbfbc41f9ba796500041",
+  "transactionHash": "0xfdb1d0572be401394ac8d596ba2049478c75c2e1d33cb7ad68644a840f5756d3",
+  "contractAddress": "0x578bf404a1f1d7ba2993456d71387358cf6c500a",
+  "blockNumber": "0x3afcb5d",
+  "gasUsed": "0x218181",
+  "explorer": "https://sepolia.basescan.org/address/0x578bf404a1f1d7ba2993456d71387358cf6c500a",
+  "verifiedRoleAddresses": {
+    "shippingAgent": "0x8254347d9F9A29007ff02278E7971A962CeD590e",
+    "forwarder": "0x2de0B2e2e30e6c42F1Ea917a25c817F155c3712B",
+    "terminal": "0x735E57A921258FBC3A1C391D830B710222d4fF8B",
+    "gate": "0x3BC36D20A81269C175C7D1155c8E3718CF26A7B2",
+    "platform": "0x76c33853C091e71b6179d7085ee81F5B7c4dBd01"
+  },
+  "runtimeCodeBytes": 9877,
+  "receiptStatus": "0x1",
+  "verificationMethod": "MetaMask provider: eth_getTransactionReceipt, eth_getCode, five role eth_call getters"
+}

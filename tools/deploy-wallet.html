@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuayProof · 测试网部署</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:920px;margin:36px auto;padding:0 24px;color:#153c42;background:#f5f8f7}
+h1{font-size:27px}button{padding:11px 16px;margin:6px 8px 6px 0;border:1px solid #246b65;border-radius:7px;background:white;color:#153c42;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}#deploy{background:#153c42;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #d5dfdb;border-radius:8px;padding:18px}td,th{text-align:left;padding:6px 14px 6px 0}a{color:#246b65}.notice{padding:14px;background:#e5eeeb;border-radius:7px}
+</style>
+<h1>QuayProof · Base Sepolia 测试网部署</h1>
+<p class="notice">此页面只通过 MetaMask 请求部署一份合约，转账金额为 0。私钥和助记词留在钱包内。最终网络费以 MetaMask 确认页为准。</p>
+<button id="connect">1. 连接 MetaMask</button><button id="network" disabled>2. 切换到 Base Sepolia</button><button id="inspect" disabled>3. 检查余额与估算部署</button><button id="deploy" disabled>4. 在钱包中审阅部署交易</button>
+<button id="verify" disabled>核对已部署合约（只读）</button>
+<h2>网络和部署账户</h2><pre id="status">等待连接钱包。当前未发送部署交易。</pre>
+<h2>合约固定的业务签名地址</h2><table><thead><tr><th>角色</th><th>公开地址</th></tr></thead><tbody id="roles"></tbody></table>
+<h2>执行记录</h2><pre id="log">此页面没有部署记录。</pre>
+<script>
+let provider,account,prepared,gasEstimate,transactionHash;
+const $=id=>document.getElementById(id);
+const names={shippingAgent:'船代',forwarder:'货代',terminal:'码头',gate:'模拟闸口',platform:'平台'};
+const write=(value)=>{$('status').textContent=typeof value==='string'?value:JSON.stringify(value,null,2)};
+const log=(value)=>{$('log').textContent=JSON.stringify(value,null,2)};
+const request=(method,params=[])=>provider.request({method,params});
+const eth=(wei)=>{const x=BigInt(wei);return `${x/10n**18n}.${(x%10n**18n).toString().padStart(18,'0').replace(/0+$/,'')||'0'} ETH`};
+const save=async(value)=>{await fetch('/record',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)})};
+const run=fn=>async()=>{try{await fn()}catch(error){write(`操作未完成：${error.message||error}`);log({error:error.message||String(error),code:error.code??null,transactionHash:transactionHash??null})}};
+async function current(){const chainId=await request('eth_chainId');const accounts=await request('eth_accounts');if(!accounts.length)throw Error('钱包尚未连接');account=accounts[0];return {chainId,account}}
+async function load(){prepared=await(await fetch('/prepared.json')).json();for(const [role,address] of Object.entries(prepared.roleAddresses)){const tr=document.createElement('tr');for(const text of [names[role],address]){const td=document.createElement('td');td.textContent=text;tr.appendChild(td)}$('roles').appendChild(tr)}if(prepared.recordedDeployment){log(prepared.recordedDeployment);write('已有部署记录，请连接钱包后使用只读核对按钮。')}}
+$('connect').onclick=run(async()=>{
+  provider=window.ethereum?.providers?.find(p=>p.isMetaMask)||window.ethereum;
+  if(!provider?.isMetaMask)throw Error('此浏览器没有可用的 MetaMask 钱包');
+  [account]=await request('eth_requestAccounts');
+  $('network').disabled=false;$('inspect').disabled=false;
+  $('verify').disabled=!prepared.recordedDeployment;
+  write({...await current(),target:'Base Sepolia / 84532',deployment:prepared.recordedDeployment?.contractAddress||'尚未广播'});
+});
+$('network').onclick=run(async()=>{
+  try{await request('wallet_switchEthereumChain',[{chainId:'0x14a34'}])}
+  catch(error){if(Number(error.code)!==4902)throw error;await request('wallet_addEthereumChain',[{chainId:'0x14a34',chainName:'Base Sepolia',nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18},rpcUrls:['https://sepolia.base.org'],blockExplorerUrls:['https://sepolia.basescan.org']}]);await request('wallet_switchEthereumChain',[{chainId:'0x14a34'}])}
+  gasEstimate=undefined;$('deploy').disabled=true;write({...await current(),deployment:'尚未广播，请检查余额'});
+});
+$('inspect').onclick=run(async()=>{
+  const state=await current();if(state.chainId!=='0x14a34')throw Error('当前不是 Base Sepolia，请先切换网络');
+  const balance=await request('eth_getBalance',[account,'latest']);
+  write({...state,balance:eth(balance),deployment:'尚未广播'});
+  if(!prepared.recordedDeployment)await save({status:'wallet-checked-not-broadcast',chainId:84532,deployer:account,balanceWei:balance});
+  if(BigInt(balance)===0n)throw Error('Base Sepolia 余额为 0，需要先领取该网络的测试 ETH。Ethereum Sepolia 的余额不通用。');
+  gasEstimate=await request('eth_estimateGas',[{from:account,value:'0x0',data:prepared.transaction.data}]);
+  const gasPrice=await request('eth_gasPrice');
+  write({...state,balance:eth(balance),estimatedGas:BigInt(gasEstimate).toString(),gasTimesCurrentGasPrice:eth(BigInt(gasEstimate)*BigInt(gasPrice)),note:'此项仅为 gas × 当前 gasPrice，最终费用与 L1 数据费以钱包报价为准。尚未广播。'});
+  $('deploy').disabled=Boolean(prepared.recordedDeployment);
+});
+$('deploy').onclick=run(async()=>{
+  if(prepared.recordedDeployment)throw Error('已有部署记录，已阻止重复部署');
+  const state=await current();if(state.chainId!=='0x14a34'||!gasEstimate)throw Error('请先完成目标网络检查和估算');
+  $('deploy').disabled=true;write('已请求 MetaMask 打开部署审阅。请核对 Base Sepolia、金额 0 和网络费后，在钱包内确认或拒绝。');
+  transactionHash=await request('eth_sendTransaction',[{from:account,value:'0x0',data:prepared.transaction.data}]);
+  log({status:'submitted',chainId:84532,transactionHash,explorer:`https://sepolia.basescan.org/tx/${transactionHash}`});
+  await save({status:'submitted',chainId:84532,deployer:account,transactionHash});
+  for(let i=0;i<90;i++){
+    const receipt=await request('eth_getTransactionReceipt',[transactionHash]);
+    if(receipt){
+      if(receipt.status!=='0x1'||!receipt.contractAddress)throw Error('交易执行失败，请检查交易回执');
+      const code=await request('eth_getCode',[receipt.contractAddress,'latest']);if(code==='0x')throw Error('部署地址没有合约代码');
+      const result={status:'deployed-bytecode-present',chainId:84532,deployer:account,transactionHash,contractAddress:receipt.contractAddress,blockNumber:receipt.blockNumber,gasUsed:receipt.gasUsed,explorer:`https://sepolia.basescan.org/address/${receipt.contractAddress}`};
+      await save(result);log(result);write('部署交易已成功且合约代码存在。下一步核验五个角色地址并在链上重跑三案。');return;
+    }
+    await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+  write('交易已提交，尚未在等待时间内取得回执。请按记录中的交易哈希继续查询，不要重复部署。');
+});
+$('verify').onclick=run(async()=>{
+  const state=await current();if(state.chainId!=='0x14a34')throw Error('当前不是 Base Sepolia');
+  const result=prepared.recordedDeployment;
+  const receipt=await request('eth_getTransactionReceipt',[result.transactionHash]);
+  if(receipt?.status!=='0x1'||receipt.contractAddress?.toLowerCase()!==result.contractAddress.toLowerCase())throw Error('部署交易回执不匹配');
+  const code=await request('eth_getCode',[result.contractAddress,'latest']);if(code==='0x')throw Error('未读到合约代码');
+  const verified={};
+  for(const [role,data] of Object.entries(prepared.roleGetters)){
+    const value=await request('eth_call',[{to:result.contractAddress,data},'latest']);
+    const address='0x'+value.slice(-40);
+    if(address.toLowerCase()!==prepared.roleAddresses[role].toLowerCase())throw Error(`角色地址不符：${role}`);
+    verified[role]=address;
+  }
+  const updated={...result,status:'deployed-roles-verified'};await save(updated);log({...updated,verifiedRoleAddresses:verified,runtimeCodeBytes:(code.length-2)/2});
+  write('链上核对通过：Base Sepolia、部署回执成功、合约代码存在、五个角色地址全部匹配。三案尚未在公共链上执行。');
+});
+load().catch(error=>write(error.message));
+</script></html>
