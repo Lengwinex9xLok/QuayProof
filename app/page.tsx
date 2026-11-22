@@ -252,7 +252,7 @@ export default function Home() {
           <div className="proof">
             <p>
               Amounts above come from the contract at the settlement block.
-              Recheck both receipts and all three balances using a public RPC.
+              Verify the recorded bonus and total payable for each job.
             </p>
             <Verify />
           </div>
