@@ -7,9 +7,15 @@ out/
 tmp/
 cache/
 tools/
-scripts/
+scripts/*
+!scripts/evidence/
+scripts/evidence/collect.mjs
+scripts/evidence/digest.mjs
 script/
-test/
+test/*
+!test/fixtures/
+test/fixtures/*
+!test/fixtures/base-sepolia.evidence.json
 contracts/
 docs/
 deployments/base-sepolia.prepared.json

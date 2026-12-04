@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import Verify from './verify';
+import EvidenceReview from './evidence-review';
+import { archivedReport } from './archived-proof';
+import type { JobProof } from './proof-types';
 import {
   caseEvents,
   deployment,
@@ -44,7 +47,7 @@ function Mark() {
     </span>
   );
 }
-function CaseCard({ job, index }: { job: Case; index: number }) {
+function CaseCard({ job, index, proof }: { job: Case; index: number; proof: JobProof }) {
   const story = narratives[job.scenario],
     events = caseEvents(job);
   const timeline = events.filter(
@@ -70,11 +73,11 @@ function CaseCard({ job, index }: { job: Case; index: number }) {
       <div className="award">
         <div>
           <span>Terminal bonus</span>
-          <strong>{euros(job.bonusCents)}</strong>
+          <strong>{euros(proof.contractRead.monthlyBonusCents)}</strong>
         </div>
         <div className="payable">
           <span>Total payable</span>
-          <b>{euros(job.totalPayableCents)}</b>
+          <b>{euros(proof.contractRead.totalPayableCents)}</b>
         </div>
       </div>
       <ol className="sequence" aria-label="Key events in on-chain order">
@@ -127,7 +130,14 @@ function CaseCard({ job, index }: { job: Case; index: number }) {
     </article>
   );
 }
-export default function Home() {
+export default async function Home() {
+  const proof = await archivedReport();
+  const buildCommit = process.env.VERCEL_GIT_COMMIT_SHA;
+  const caseProofs = run.cases.map(job => {
+    const match = proof.jobs.find(p => p.jobId === job.id);
+    if (!match) throw Error('Case overview has no matching verified job');
+    return match;
+  });
   return (
     <>
       <a className="skip" href="#comparison">
@@ -141,6 +151,7 @@ export default function Home() {
           </a>
           <nav aria-label="On this page">
             <a href="#comparison">Cases</a>
+            <a href="#evidence-review">Evidence</a>
             <a href="#signers">Signers</a>
             <a href="#receipts">Receipts</a>
           </nav>
@@ -205,10 +216,11 @@ export default function Home() {
           </p>
           <div className="cards">
             {run.cases.map((job, index) => (
-              <CaseCard key={job.id} job={job} index={index} />
+              <CaseCard key={job.id} job={job} index={index} proof={caseProofs[index]} />
             ))}
           </div>
         </section>
+        <EvidenceReview initialReport={proof} />
         <section
           id="receipts"
           className="receipts"
@@ -310,7 +322,9 @@ export default function Home() {
             <b>QuayProof</b>
             <span>FINTECH 564</span>
           </div>
-          <External href={source}>GitHub repository</External>
+          <External href={buildCommit && /^[a-f0-9]{40}$/i.test(buildCommit) ? `${source}/commit/${buildCommit}` : source}>
+            {buildCommit && /^[a-f0-9]{40}$/i.test(buildCommit) ? `Source commit ${buildCommit.slice(0, 8)}` : 'GitHub repository'}
+          </External>
         </div>
         <div className="wrap credit">
           Port photograph by{' '}

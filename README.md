@@ -4,7 +4,7 @@ FINTECH 564 · A wallet-free evidence viewer for three container pickup cases on
 
 ## 当前进度
 
-The Next.js page shows who signed each event, when the terminal locked each job, and the amounts read from the contract at block **61,858,605**. Use **Inspect signed events** for addresses and log indices, or **Verify on Base** for an independent read-only check over public RPC. No wallet, account, API key or signing keys are required to view or host the page.
+The Next.js page shows who signed each event, when the terminal locked each job, and the amounts read from the contract at block **61,858,605**. Expand **Evidence review** for recovered signatures, registration order, lock references, platform SLA times and the amount calculation. **Recompute in this browser** runs the shared CLI core on the downloadable evidence package; **Verify on Base** separately compares saved receipts, roles and amounts with fresh server-side RPC reads. No wallet, account, API key or signing keys are required to view or host the page.
 
 | Case | Gate evidence / lock sequence | Bonus | Total payable |
 |---|---|---:|---:|
@@ -27,7 +27,15 @@ Run locally with Node 24, `npm ci` and `npm run dev`. Run `npm run build` for th
 
 `contracts/QuayProof.sol` 是本轮无故障场景的最小账本：包括船代建单、初次指派回执、货代改派、平台签认首次完整收件与有效回执收件时间、闸口凭据登记、码头锁定与接受/拒绝、船代和码头共签取消，以及按作业读取金额。锁定引用的凭据摘要和成功登记序号固定不变；补录仍可登记，但不能替换该快照。R1 原样重试返回原记录，B→C 使用新 R2 和授权版本。
 
-本轮只实现无故障计时（不提供故障扣时接口），结案路径为未出闸时共签取消。出闸核销、故障时段核验及去重、跨作业防重复实箱建单、自然月账单汇总、银行付款、密钥治理均未实现。`monthlyBonusCents(jobId)` 表示该作业结案后可计入月账单的奖金，不执行银行支付。场内状态及车辆真到场仍依赖签名方；两把不同密钥不证明机构独立。
+本轮只实现无故障计时（不提供故障扣时接口），结案路径为未出闸时船代与码头共签取消。出闸核销、故障时段核验及去重、跨作业防重复实箱建单、自然月账单汇总、银行付款、密钥治理均未实现。`monthlyBonusCents(jobId)` 表示该作业结案后可计入月账单的奖金，不执行银行支付。场内状态及车辆真到场仍依赖签名方；两把不同密钥不证明机构独立。
+
+## 独立证据复算
+
+Node 24 下运行 `npm run evidence:verify -- --bundle test/fixtures/base-sepolia.evidence.json` 可离线复算真实交易材料。运行 `npm run evidence:verify -- --rpc https://sepolia.base.org` 则使用自己指定的公共 RPC 重新核验；`--export` 导出证据包，`--report` 导出逐项报告。测试命令为 `npm run test:evidence`。
+
+CLI 从真实交易 calldata 解出并恢复 36 份 EIP-712 签名，按 33 条成功登记重放锁定引用和平台 SLA，再与固定区块哈希下的合约状态及金额比较。它独立于 Vercel 服务端，不需要钱包。离线通过表示材料内部一致；在线仍依赖所选 RPC，不构成共识或现场真伪证明。命令、退出码与证据边界见 [独立复算说明](docs/evidence-verifier.md)。
+
+网页的 **Download evidence package** 下载相同的原始材料，可直接交给 CLI。**Recompute in this browser** 在本机恢复签名并重放规则，初始页面明确标记为存档参考，核验失败时不会显示本次通过。网页测试运行 `npm run test:web`，生产构建运行 `npm run build`。
 
 ## 第一组验收测试
 

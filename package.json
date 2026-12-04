@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "test:forge": "forge test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "evidence:verify": "node scripts/verify-evidence.mjs",
+    "test:evidence": "node --test test/evidence.test.mjs",
+    "test:web": "node --import tsx --test test/web-evidence.test.tsx"
   },
   "dependencies": {
     "@ethereumjs/vm": "10.1.3",

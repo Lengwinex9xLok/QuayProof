@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "chainId": 84532,
+  "contract": "0x578bf404a1f1d7ba2993456d71387358cf6c500a",
+  "batcher": "0xca11bde05977b3631167028862be2a173976ca11",
+  "runtimeCodeHash": "0x4d2c2af7081b5b94ff8fff5fed13b91cefcf3530bb53723446ce9935d14e9e53",
+  "roles": {
+    "shippingAgent": "0x8254347d9F9A29007ff02278E7971A962CeD590e",
+    "forwarder": "0x2de0B2e2e30e6c42F1Ea917a25c817F155c3712B",
+    "terminal": "0x735E57A921258FBC3A1C391D830B710222d4fF8B",
+    "gate": "0x3BC36D20A81269C175C7D1155c8E3718CF26A7B2",
+    "platform": "0x76c33853C091e71b6179d7085ee81F5B7c4dBd01"
+  },
+  "blocks": [
+    {"number": "61858377", "hash": "0xf0a859ccc2ad90a20548bcbee74208151f1887b8996b58d3efa8c75cda74707e", "timestamp": "1795293544"},
+    {"number": "61858605", "hash": "0x0976023603a5cf62af4783a6d55fc0ae70bc6c990292fc373be6efb2a5e0caf0", "timestamp": "1795293589"}
+  ],
+  "transactions": [
+    {"hash": "0xb140427c7c994ad563789718e2ec17a0cea435b064feabd460c55e4e843b16f0", "blockNumber": "61858377"},
+    {"hash": "0xc48c7b319ee2f41dc7cc9c2aa1f0a7394f9a0760dc9a14b592a39ec4986dc21a", "blockNumber": "61858605"}
+  ],
+  "jobIds": [
+    "0x5a003aa931bf9a990dd30bd93050369de51bfe382fcbef9316d83219a6d92774",
+    "0xd7b6122fa283390d76868a5218e58e349225e15ce4d8931bff69b55cf72089ec",
+    "0xae824076c3735143265b89376edaa3dac8c9a8d2a945c6bdc46e959eb51c7507"
+  ]
+}

@@ -1,0 +1,2 @@
+# Keep the downloadable evidence byte-identical on Windows and Vercel/Linux.
+test/fixtures/base-sepolia.evidence.json text eol=lf
