@@ -58,7 +58,7 @@ npm run test:evidence
 
 **Download evidence package** 下载完整原始 JSON，可用 `npm run evidence:verify -- --bundle <下载文件路径>` 在另一台机器上复算。它包含交易 calldata、回执、历史读数及来源记录，不是只有结论的报告。存档复算不访问实时 RPC；原有 **Verify on Base** 仍是单独的服务端只读 RPC 对照，不能与浏览器本地复算混为一项。
 
-网页复用的 `schema.mjs`、`verify.mjs`、`replay.mjs` 采用浏览器可用的 JSON 导入与签名工具。Node 专用的源码摘要逻辑位于 `digest.mjs`。Vercel 上传规则仅放行共享核心及公开证据 fixture，钱包、交易协调脚本和本地文件仍被排除。网页与下载测试：`npm run test:web`；生产构建：`npm run build`。
+网页复用的 `schema.mjs`、`verify.mjs`、`replay.mjs` 采用浏览器可用的 JSON 导入与签名工具。Node 专用的源码摘要逻辑位于 `digest.mjs`。Vercel 上传规则保留共享核心及公开证据 fixture，逐文件排除 Node 协调脚本与测试入口，另排除钱包和本地文件。不要先排除整个 `scripts`/`test` 目录再依赖反选恢复文件：Vercel CLI 的目录遍历可能在反选前就跳过父目录，Git 的 ignore 测试不能替代真实上传后的云端构建。网页与下载测试：`npm run test:web`；生产构建：`npm run build`。
 
 ### CLI 证据文件
 
