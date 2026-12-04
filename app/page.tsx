@@ -92,41 +92,9 @@ function CaseCard({ job, index, proof }: { job: Case; index: number; proof: JobP
         ))}
       </ol>
       <p className="reason">{story.why}</p>
-      <details className="case-details">
-        <summary>
-          Inspect signed events <span className="plus" aria-hidden />
-        </summary>
-        <div className="raw">
-          <p className="tiny">JOB ID</p>
-          <code>{job.id}</code>
-          <ol>
-            {events.map((e) => (
-              <li key={e.sequence}>
-                <div className="raw-title">
-                  <b>
-                    #{e.sequence} · {e.title}
-                  </b>
-                  <External href={e.url}>Log {e.logIndex}</External>
-                </div>
-                {e.signers.map((role) => (
-                  <div className="sign-line" key={role}>
-                    <span>{roles[role].label}</span>
-                    <External
-                      href={
-                        explorer +
-                        '/address/' +
-                        deployment.verifiedRoleAddresses[role]
-                      }
-                    >
-                      {short(deployment.verifiedRoleAddresses[role])}
-                    </External>
-                  </div>
-                ))}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </details>
+      <a className="case-evidence-link" href={`#decision-${job.id}`}>
+        View case evidence <span aria-hidden>↓</span>
+      </a>
     </article>
   );
 }

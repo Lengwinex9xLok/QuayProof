@@ -64,6 +64,36 @@ test('late successful registration is visible after the zero-evidence lock and c
   assert.match(text, /Gate-claimed arrival time/);
   assert.match(text, /Actual registration block time/);
 });
+test('the flow starts at the on-chain step with the late-registration case and its two signed records', () => {
+  const flow = markup.split('aria-labelledby="flow-heading"')[1].split('</section>')[0];
+  assert.equal((flow.match(/aria-controls="flow-reading"/g) ?? []).length, 4);
+  assert.match(flow, /class="cargo cargo-chain"[^>]*aria-pressed="true"/);
+  assert.ok(flow.includes(`value="${report.jobs[1].jobId}" selected=""`));
+  assert.match(flow, /Bonus: 0 euro cents/);
+  assert.deepEqual([...flow.matchAll(/href="#registration-(\d+)"/g)].map(m => m[1]), ['17', '31']);
+});
+test('each case links to its own bonus decision and both decisive signed registrations', async () => {
+  const page = renderToStaticMarkup(await Home());
+  const cases = [
+    { sequences: ['7', '8'], bonus: '3' },
+    { sequences: ['17', '31'], bonus: '0' },
+    { sequences: ['26', '27'], bonus: '3' },
+  ];
+  for (const [index, { sequences, bonus }] of cases.entries()) {
+    const decisionId = `decision-${report.jobs[index].jobId}`;
+    assert.ok(page.includes(`href="#${decisionId}"`));
+    const jobMarkup = markup.split(`id="proof-case-${index + 1}"`)[1].split('class="job-proof"')[0];
+    const decision = jobMarkup.split(`id="${decisionId}"`)[1].split('</p>')[0];
+    assert.ok(decision.includes(`Bonus: ${bonus} euro cents.`));
+    assert.match(decision, /All replies met the 15-minute limit/);
+    assert.deepEqual([...decision.matchAll(/href="#registration-(\d+)"/g)].map(m => m[1]), sequences);
+    for (const seq of sequences) {
+      const signed = report.signedEvents.find(event => !event.retry && event.sequence === seq)!;
+      const body = jobMarkup.split(`id="registration-${seq}"`)[1].split('</details>')[0];
+      assert.ok(body.includes(signed.signatures[0].signature));
+    }
+  }
+});
 test('all recovered signature bytes, co-signers and decoded messages are available inside expandable event proofs', () => {
   assert.equal((markup.match(/class="event-proof"/g) ?? []).length, 33);
   assert.equal((text.match(/Signature bytes/g) ?? []).length, 36);
