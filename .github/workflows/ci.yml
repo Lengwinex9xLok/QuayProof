@@ -16,6 +16,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: v1.5.1
+      - run: forge fmt --check
       - run: forge test -vv
 
   node:
@@ -44,3 +45,6 @@ jobs:
         if: matrix.script == 'test:evidence'
         run: npm run evidence:verify -- --bundle test/fixtures/base-sepolia.evidence.json
       - run: npm run ${{ matrix.script }}
+      - name: Check TypeScript with generated Next.js types
+        if: matrix.script == 'build'
+        run: npm run typecheck
