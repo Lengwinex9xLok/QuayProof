@@ -212,7 +212,7 @@ export default async function Home() {
             {transactions.map((tx, i) => (
               <a
                 className="tx"
-                href={tx.explorer}
+                href={`https://base-sepolia.blockscout.com/tx/${tx.hash}`}
                 target="_blank"
                 rel="noreferrer"
                 key={tx.hash}
@@ -225,7 +225,7 @@ export default async function Home() {
                 </div>
                 <span className="txblock">Block {displayBlock(tx.block)}</span>
                 <code>{short(tx.hash)}</code>
-                <span className="txlink">BaseScan ↗</span>
+                <span className="txlink">Blockscout ↗</span>
               </a>
             ))}
           </div>
