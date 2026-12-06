@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuayProof · 三案上链</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuayProof · Run the three testnet cases</title>
 <style>
 body{margin:0;background:#f6f7f2;color:#203832;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:8vh auto;padding:0 24px}h1{font-size:32px;margin-bottom:4px}section{padding:18px 22px;margin:18px 0;border:1px solid #cbd7d0;background:white;border-radius:10px}h2{font-size:19px;margin:0}button{font:inherit;cursor:pointer;padding:8px 16px;border:0;border-radius:6px;background:#185145;color:white}button:disabled{opacity:.5}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}code{overflow-wrap:anywhere}a{color:#115f51}
 </style>
-<main><h1>提货改派 · 三案上链</h1><p>Base Sepolia 测试网。两笔批量交易各发送 0 ETH，钱包支付测试 gas。船代和码头共签取消后，合约计算欧分应付。</p>
-<section><h2>第一笔 · 锁定并回复</h2><p>三案都提交 A → B 改派。第一案和第三案在锁定前登记闸口签名，第二案留空。码头随后拒绝三条请求。</p></section>
-<section><h2>第二笔 · 补录并结案</h2><p>等第一笔上链后，模拟闸口给第二案补签。三案结算后分别读取奖金和应付。</p></section>
-<p><button id="run" disabled>正在检查链上状态</button> <button id="refresh">刷新</button></p>
+<main><h1>Pickup reassignment · Three testnet cases</h1><p>Each of the two batches sends 0 ETH on Base Sepolia. The wallet pays testnet gas. After co-signed cancellation, the contract calculates the amount due in euro cents.</p>
+<section><h2>First transaction · Lock and respond</h2><p>Each job requests a switch from A to B. Cases one and three register a signed gate record before locking. Case two leaves the reference empty. The terminal refuses all three requests.</p></section>
+<section><h2>Second transaction · Register late evidence and settle</h2><p>After the first batch is mined, the simulated gate's record for case two is submitted late. The bonus and total payable can be read after each job settles.</p></section>
+<p><button id="run" disabled>Checking on-chain state</button> <button id="refresh">Refresh</button></p>
 <output id="status" aria-live="polite"></output><p id="links"></p></main>
 <script>
 const el=id=>document.getElementById(id);
@@ -18,13 +18,13 @@ async function server(url,method='GET'){
   const r=await fetch(url,{method});const body=await r.json();if(!r.ok)throw Error(body.error||r.status);return body;
 }
 function link(stage,hash){
-  const a=document.createElement('a');a.textContent='查看第 '+stage+' 笔交易';a.href='https://sepolia.basescan.org/tx/'+hash;a.target='_blank';a.rel='noopener';el('links').append(a,'　');
+  const a=document.createElement('a');a.textContent='View transaction '+stage+' on Blockscout';a.href='https://base-sepolia.blockscout.com/tx/'+hash;a.target='_blank';a.rel='noopener';el('links').append(a,'　');
 }
 async function refresh(){
   const s=await server('/status');phase=s.next;el('links').replaceChildren();
   for(const [stage,tx] of Object.entries(s.transactions))link(stage,tx.hash);
-  el('run').textContent=phase===1?'在 MetaMask 审阅第一笔':phase===2?'在 MetaMask 审阅第二笔':'两笔交易均已结算';
-  el('run').disabled=!phase||busy;show('链 ID 84532 · 读取区块 '+s.block+'\n合约 '+s.contract);
+  el('run').textContent=phase===1?'Review first transaction in MetaMask':phase===2?'Review second transaction in MetaMask':'Both batches confirmed';
+  el('run').disabled=!phase||busy;show('Chain ID 84532 · Read block '+s.block+'\nContract '+s.contract);
   return s;
 }
 async function recover(stage){
@@ -34,7 +34,7 @@ async function recover(stage){
     catch(e){if(!/not found|could not be found|not be found|not yet/i.test(e.message))throw e;}
     await new Promise(resolve=>setTimeout(resolve,2000));
   }
-  throw Error('已提交，请稍后点刷新核对交易 '+hash);
+  throw Error('Submitted. Refresh later to check transaction '+hash);
 }
 async function reload(){
   if(busy)return;busy=true;el('run').disabled=true;el('refresh').disabled=true;
@@ -48,18 +48,18 @@ el('run').onclick=async()=>{
   try{
     const s=await refresh(), stage=s.next;
     const provider=window.ethereum?.providers?.find(p=>p.isMetaMask)||window.ethereum;
-    if(!provider?.isMetaMask)throw Error('请在已有 MetaMask 的浏览器中打开此页。');
+    if(!provider?.isMetaMask)throw Error('Open this page in a browser with MetaMask.');
     const req=(method,params=[])=>provider.request({method,params});
-    show('正在连接部署时的钱包并检查网络…');
+    show('Connecting the deployment wallet and checking the network…');
     const [wallet]=await req('eth_requestAccounts');
-    if(wallet.toLowerCase()!==s.payer.toLowerCase())throw Error('请切换至部署账户 '+s.payer);
+    if(wallet.toLowerCase()!==s.payer.toLowerCase())throw Error('Switch to the deployment account '+s.payer);
     if(await req('eth_chainId')!=='0x14a34')await req('wallet_switchEthereumChain',[{chainId:'0x14a34'}]);
-    if(await req('eth_chainId')!=='0x14a34')throw Error('需要 Base Sepolia。');
-    show('正在核验业务签名并估算这一笔的 gas…');
+    if(await req('eth_chainId')!=='0x14a34')throw Error('Base Sepolia is required.');
+    show('Checking role signatures and estimating gas…');
     const p=await server('/prepare/'+stage,'POST');
-    show('请在 MetaMask 核对第 '+stage+' 笔。Base Sepolia · 金额 0 ETH · '+p.operations+' 条业务记录。\n批处理合约 '+p.to+'\n业务合约 '+s.contract+'\n估算 gas '+p.gasEstimate);
+    show('Review transaction '+stage+' in MetaMask. Base Sepolia · Value 0 ETH · '+p.operations+' operations.\nBatch contract '+p.to+'\nQuayProof contract '+s.contract+'\nEstimated gas '+p.gasEstimate);
     const h=await req('eth_sendTransaction',[{from:wallet,to:p.to,value:'0x0',data:p.data}]);
-    localStorage.setItem(storeKey+stage,h);show('已提交，正在链上核对回执 '+h);
+    localStorage.setItem(storeKey+stage,h);show('Submitted. Checking receipt for '+h);
     await recover(stage);await refresh();
   }catch(e){show(e.shortMessage||e.message);}
   finally{busy=false;el('refresh').disabled=false;el('run').disabled=!phase;}

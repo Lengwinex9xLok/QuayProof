@@ -1,6 +1,6 @@
 # Base Sepolia deployment
 
-Status: deployed to Base Sepolia through the user's existing MetaMask wallet.
+QuayProof was deployed to Base Sepolia with MetaMask.
 
 - Contract: `0x578bf404a1f1d7ba2993456d71387358cf6c500a`
 - Deployment transaction: `0xfdb1d0572be401394ac8d596ba2049478c75c2e1d33cb7ad68644a840f5756d3`
@@ -10,8 +10,8 @@ Status: deployed to Base Sepolia through the user's existing MetaMask wallet.
   getters were checked through MetaMask's provider.
 - Public deployment record: `deployments/base-sepolia.deployed.json`.
 
-[Contract explorer](https://sepolia.basescan.org/address/0x578bf404a1f1d7ba2993456d71387358cf6c500a)
-and [deployment transaction](https://sepolia.basescan.org/tx/0xfdb1d0572be401394ac8d596ba2049478c75c2e1d33cb7ad68644a840f5756d3).
+[Contract explorer](https://base-sepolia.blockscout.com/address/0x578bf404a1f1d7ba2993456d71387358cf6c500a)
+and [deployment transaction](https://base-sepolia.blockscout.com/tx/0xfdb1d0572be401394ac8d596ba2049478c75c2e1d33cb7ad68644a840f5756d3).
 
 All three jobs settled on this contract at block 61,858,605. The public
 [run record](../deployments/base-sepolia.three-cases.json) includes both transaction
@@ -20,9 +20,7 @@ was registered at sequences 7, 31 and 26. The corresponding locks were 8, 17 and
 
 ## MetaMask deployment helper
 
-The user's existing MetaMask `Account 1` is the deployment wallet. The five
-business roles use separate, newly generated demo keys; the user's wallet key is
-never read, exported, or stored by this project.
+The deployment wallet pays gas. The five business roles each have a separate demo key. MetaMask handles wallet signing.
 
 ```powershell
 python scripts/prepare_testnet_deployment.py
@@ -53,7 +51,7 @@ resolved the error in this session. See the upstream
   forwarder, terminal, gate, platform. Keep control of the corresponding keys for
   the later signed workflow. Only the transaction relayer needs gas funds.
 - A reachable Base Sepolia RPC. Official public endpoint: `https://sepolia.base.org`.
-  Chain ID: `84532`; explorer: `https://sepolia.basescan.org`.
+  Chain ID: `84532`; explorer: `https://base-sepolia.blockscout.com`.
 
 Do not deploy using the published private keys from `test/QuayProof.t.sol` or the
 placeholder addresses below. New demo role keys must be generated for the public
