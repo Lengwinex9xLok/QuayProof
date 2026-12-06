@@ -23,6 +23,8 @@ All three jobs use the same deployed contract. In each job the terminal refused 
 | Gate record is registered late | Lock #17 cites no record; gate record #31 is registered later | €0.00 | €0.12 |
 | Carrier A is absent, but the gate signs an arrival record | Lock #27 cites gate record #26 | €0.03 | €0.15 |
 
+English three-case diagram: [PDF](docs/container-pickup-flow-en.pdf) | [PNG](docs/container-pickup-flow-en.png).
+
 The contract does not receive the scenario labels or expected amounts. The third case is intentional: a valid signature proves which key signed an arrival statement, not that the truck physically arrived.
 
 ## Inspect or reproduce the evidence
