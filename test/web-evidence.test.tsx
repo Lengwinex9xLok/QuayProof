@@ -8,6 +8,7 @@ import { resolve, join, sep } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { encodeFunctionResult } from 'viem';
 import EvidenceReview from '../app/evidence-review';
+import { CaseSelection } from '../app/case-selection';
 import Home from '../app/page';
 import { archivedReport } from '../app/archived-proof';
 import { GET } from '../app/api/evidence/package/route';
@@ -18,7 +19,7 @@ import { verifyBundle } from '../scripts/evidence/verify.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixture = JSON.parse(await readFile(join(root, 'test/fixtures/base-sepolia.evidence.json'), 'utf8'));
 const report = await archivedReport();
-const markup = renderToStaticMarkup(<EvidenceReview initialReport={report} />);
+const markup = renderToStaticMarkup(<CaseSelection><EvidenceReview initialReport={report} /></CaseSelection>);
 const text = markup.replace(/<[^>]+>/g, '');
 const tempRoot = resolve(root, 'tmp');
 await mkdir(tempRoot, { recursive: true });
@@ -95,6 +96,12 @@ test('each case links to its own bonus decision and both decisive signed registr
   }
 });
 test('all recovered signature bytes, co-signers and decoded messages are available inside expandable event proofs', () => {
+  for (const [lock, expected] of [['8', '7'], ['17', null], ['27', '26']]) {
+    const firstLine = markup.split(`id="registration-${lock}"`)[1].split('</p>')[0];
+    assert.match(firstLine, /Gate record cited at lock:/);
+    if (expected) assert.ok(firstLine.includes(`href="#registration-${expected}"`));
+    else assert.match(firstLine, /None$/);
+  }
   assert.equal((markup.match(/class="event-proof"/g) ?? []).length, 33);
   assert.equal((text.match(/Signature bytes/g) ?? []).length, 36);
   for (const event of report.signedEvents) {

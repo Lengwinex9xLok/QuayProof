@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Verify from './verify';
+import { CaseEvidenceLink, CaseSelection } from './case-selection';
 import EvidenceReview from './evidence-review';
 import { archivedReport } from './archived-proof';
 import type { JobProof } from './proof-types';
@@ -69,15 +70,17 @@ function CaseCard({ job, index, proof }: { job: Case; index: number; proof: JobP
         </span>
       </div>
       <h3 id={'case-' + index}>{story.name}</h3>
-      <p className="field">{story.field}</p>
-      <div className="award">
-        <div>
-          <span>Terminal bonus</span>
-          <strong>{euros(proof.contractRead.monthlyBonusCents)}</strong>
-        </div>
-        <div className="payable">
-          <span>Total payable</span>
-          <b>{euros(proof.contractRead.totalPayableCents)}</b>
+      <div className="case-outcome">
+        <p className="field">{story.field}</p>
+        <div className="award">
+          <div>
+            <span>Terminal bonus</span>
+            <strong>{euros(proof.contractRead.monthlyBonusCents)}</strong>
+          </div>
+          <div className="payable">
+            <span>Total payable</span>
+            <b>{euros(proof.contractRead.totalPayableCents)}</b>
+          </div>
         </div>
       </div>
       <ol className="sequence" aria-label="Key events in on-chain order">
@@ -92,9 +95,7 @@ function CaseCard({ job, index, proof }: { job: Case; index: number; proof: JobP
         ))}
       </ol>
       <p className="reason">{story.why}</p>
-      <a className="case-evidence-link" href={`#decision-${job.id}`}>
-        View case evidence <span aria-hidden>↓</span>
-      </a>
+      <CaseEvidenceLink jobId={job.id} />
     </article>
   );
 }
@@ -129,7 +130,7 @@ export default async function Home() {
           </External>
         </div>
       </header>
-      <main id="top" className="wrap">
+      <CaseSelection><main id="top" className="wrap">
         <section className="hero" aria-labelledby="title">
           <div className="hero-copy">
             <p className="kicker">
@@ -283,7 +284,7 @@ export default async function Home() {
             off-chain.
           </p>
         </section>
-      </main>
+      </main></CaseSelection>
       <footer>
         <div className="wrap footer">
           <div>

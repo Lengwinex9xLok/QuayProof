@@ -333,6 +333,22 @@ h1 em {
 .backfill .award {
   background: #f6efde;
 }
+.false-claim .case-outcome {
+  background: #e9f1e6;
+  border-radius: 5px;
+}
+.false-claim .field {
+  color: var(--ink);
+  padding: 8px 13px 0;
+}
+.lock-citation {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.lock-citation a {
+  color: var(--green);
+  font-weight: 700;
+}
 .award span {
   display: block;
   font-size: 12px;

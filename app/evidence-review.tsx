@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useCaseSelection } from './case-selection';
 import type { EvidenceReport, JobProof, SignedEvent } from './proof-types';
 import { narratives, roles, run } from './evidence';
 import { recomputeInBrowser, recomputeFailureMessage } from './recompute.mjs';
@@ -50,14 +51,14 @@ const stages = [
 
 function EvidenceFlow({ report }: { report: EvidenceReport }) {
   const [stage, setStage] = useState('Order & freeze' as typeof stages[number]['label']);
-  const [jobId, setJobId] = useState<string>(run.cases[1].id);
+  const { jobId, selectJob } = useCaseSelection();
   const job = report.jobs.find(j => j.jobId === jobId)!;
   const story = narratives[run.cases.find(c => c.id === jobId)!.scenario];
   return (
     <section className="evidence-flow" aria-labelledby="flow-heading">
       <div className="flow-head">
         <h3 id="flow-heading">From gate claim to bonus</h3>
-        <label>Case <select value={jobId} onChange={e => setJobId(e.target.value)}>
+        <label>Case <select value={jobId} onChange={e => selectJob(e.target.value)}>
           {run.cases.map((c, index) => <option key={c.id} value={c.id}>{index + 1} · {narratives[c.scenario].name}</option>)}
         </select></label>
       </div>
@@ -82,12 +83,19 @@ function EvidenceFlow({ report }: { report: EvidenceReport }) {
   );
 }
 
-function EventProof({ event }: { event: SignedEvent }) {
+function EventProof({ event, arrivals }: { event: SignedEvent; arrivals: JobProof['arrivals'] }) {
   const title = event.name === 'respond' ? event.message.accepted ? 'Assignment accepted' : 'Reassignment rejected' : eventNames[event.name];
+  const evidenceId = event.message.evidenceId;
+  const cited = event.name === 'lockJob' && arrivals.find(arrival => arrival.evidenceId === evidenceId);
   return (
     <details className="event-proof">
       <summary><span className="registration-number">#{event.sequence}</span><span>{title}</span><span className="event-role">{event.signatures.map(s => roles[s.role].label).join(' + ')}</span><span className="event-toggle" aria-hidden /></summary>
       <div className="event-proof-body" id={event.retry ? undefined : `registration-${event.sequence}`} tabIndex={-1}>
+        {event.name === 'lockJob' && <p className="lock-citation">
+          <strong>Gate record cited at lock:</strong>{' '}
+          {cited ? <RegistrationLink sequence={cited.registeredSequence} label="Gate registration" />
+            : evidenceId === zeroHash ? 'None' : <code>{String(evidenceId)}</code>}
+        </p>}
         <p className="proof-caption">EIP-712 signature recovered and matched to the historical role. Registration order comes from successful contract events.</p>
         <dl className="proof-facts">
           <Fact label="Message digest" value={event.digest} />
@@ -192,7 +200,7 @@ function JobEvidence({ job, index, events }: { job: JobProof; index: number; eve
         <section className="registrations" aria-labelledby={`events-heading-${index}`}>
           <h4 id={`events-heading-${index}`}>Signatures & registration order</h4>
           <p className="proof-caption">Expand a registration for the recovered role address, signature bytes, signed fields and receipt location. Sequence numbers are global across all three jobs.</p>
-          {events.map(event => <EventProof key={event.index} event={event} />)}
+          {events.map(event => <EventProof key={event.index} event={event} arrivals={job.arrivals} />)}
         </section>
       </div>
     </details>
