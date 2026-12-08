@@ -463,6 +463,12 @@ details[open] .plus:after {
   align-items: center;
   gap: 11px;
 }
+.txnote {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+}
 .txnum {
   background: #e0e9df;
   border-radius: 3px;

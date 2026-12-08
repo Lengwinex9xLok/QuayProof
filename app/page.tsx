@@ -20,6 +20,26 @@ import {
 } from './evidence';
 
 const displayBlock = (block: string) => Number(block).toLocaleString('en-US');
+const receiptLinks: {
+  hash: string;
+  block: string;
+  title: string;
+  id?: string;
+  note?: string;
+}[] = [
+  ...transactions.map((tx, i) => ({
+    hash: tx.hash,
+    block: tx.block,
+    title: i === 0 ? 'Register, lock & reply' : 'Backfill & settle',
+  })),
+  {
+    hash: '0x0d441d2c3c0a266b77deee19c83cc9aa2896c8557c1d8c2140511f6e8484fb06',
+    block: '69141931',
+    title: 'Case 2 · Direct R1 retry',
+    id: 'r1-retry',
+    note: 'Before and after the retry, the response time was 60 seconds and the total payable was €0.12.',
+  },
+];
 function External({
   href,
   children,
@@ -210,8 +230,9 @@ export default async function Home() {
             </a>
           </div>
           <div className="txlist">
-            {transactions.map((tx, i) => (
+            {receiptLinks.map((tx, i) => (
               <a
+                id={tx.id}
                 className="tx"
                 href={`https://base-sepolia.blockscout.com/tx/${tx.hash}`}
                 target="_blank"
@@ -219,10 +240,11 @@ export default async function Home() {
                 key={tx.hash}
               >
                 <div>
-                  <span className="txnum">{i === 0 ? '01' : '02'}</span>
-                  <b>
-                    {i === 0 ? 'Register, lock & reply' : 'Backfill & settle'}
-                  </b>
+                  <span className="txnum">{String(i + 1).padStart(2, '0')}</span>
+                  <span>
+                    <b>{tx.title}</b>
+                    {tx.note && <span className="txnote">{tx.note}</span>}
+                  </span>
                 </div>
                 <span className="txblock">Block {displayBlock(tx.block)}</span>
                 <code>{short(tx.hash)}</code>
@@ -232,7 +254,7 @@ export default async function Home() {
           </div>
           <div className="proof">
             <p>
-              Amounts above come from the contract at the settlement block.
+              The first two receipts cover the original three cases.
               Verify the recorded bonus and total payable for each job.
             </p>
             <Verify />
